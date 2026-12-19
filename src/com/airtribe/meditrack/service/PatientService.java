@@ -1,9 +1,12 @@
 package com.airtribe.meditrack.service;
 
 import com.airtribe.meditrack.entity.Patient;
+import com.airtribe.meditrack.exception.InvalidDataException;
 import com.airtribe.meditrack.exception.PatientNotFound;
+import com.airtribe.meditrack.interfaces.Searchable;
 import com.airtribe.meditrack.util.CSVUtil;
 import com.airtribe.meditrack.util.IdGenerator;
+import com.airtribe.meditrack.util.Validator;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -12,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 
-public class PatientService {
+public class PatientService implements Searchable<Patient> {
     private final ArrayList<Patient> patients;
 
     public PatientService() {
@@ -24,6 +27,23 @@ public class PatientService {
             throw new IllegalArgumentException("Patient cannot be null");
         }
         patients.add(patient);
+    }
+    @Override
+    public List<Patient> search(String keyword) {
+        List<Patient> results = new ArrayList<>();
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return results;
+        }
+
+        for (Patient patient : patients) {
+            if (patient.getName().toLowerCase()
+                    .contains(keyword.trim().toLowerCase())) {
+                results.add(patient);
+            }
+        }
+
+        return results;
     }
 
     public ArrayList<Patient> getAllPatients() {
@@ -107,6 +127,23 @@ public class PatientService {
         }
 
         System.out.println("Loaded " + patients.size() + " patients successfully.");
+    }
+    public void updatePatient(int id, String newName, int newAge) {
+
+        for (Patient patient : patients) {
+            if (patient.getId() == id) {
+
+                Validator.validateName(newName);
+                Validator.validateAge(newAge);
+
+                patient.setName(newName);
+                patient.setAge(newAge);
+
+                return;
+            }
+        }
+
+        throw new InvalidDataException("Patient not found with ID: " + id);
     }
 
 }
