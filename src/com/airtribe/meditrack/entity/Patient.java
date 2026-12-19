@@ -1,6 +1,7 @@
 package com.airtribe.meditrack.entity;
 
 import com.airtribe.meditrack.util.IdGenerator;
+import com.airtribe.meditrack.util.Validator;
 
 public class Patient extends Person implements Cloneable{
 
@@ -8,6 +9,10 @@ public class Patient extends Person implements Cloneable{
     @Override
     public Patient clone() throws CloneNotSupportedException {
         return (Patient) super.clone();
+    }
+    @Override
+    public String getEntityType() {
+        return "Patient";
     }
 
     public Patient(String name, int age) {
@@ -19,9 +24,7 @@ public class Patient extends Person implements Cloneable{
     public Patient(int id, String name, int age) {
         super(name, age);
 
-        if (id <= 0) {
-            throw new IllegalArgumentException("Patient ID must be positive");
-        }
+        Validator.validateId(id);
 
         this.id = id;
     }

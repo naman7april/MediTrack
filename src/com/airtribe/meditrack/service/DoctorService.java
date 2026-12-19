@@ -3,9 +3,13 @@ package com.airtribe.meditrack.service;
 
 import com.airtribe.meditrack.entity.Doctor;
 import com.airtribe.meditrack.constants.Specialization;
+import com.airtribe.meditrack.entity.Patient;
 import com.airtribe.meditrack.exception.DoctorNotFound;
+import com.airtribe.meditrack.exception.InvalidDataException;
+import com.airtribe.meditrack.interfaces.Searchable;
 import com.airtribe.meditrack.util.CSVUtil;
 import com.airtribe.meditrack.util.IdGenerator;
+import com.airtribe.meditrack.util.Validator;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -13,7 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class DoctorService {
+public class DoctorService implements Searchable<Doctor> {
 
     private final ArrayList<Doctor> doctors;
 
@@ -26,6 +30,23 @@ public class DoctorService {
             throw new IllegalArgumentException("Doctor cannot be null");
         }
         doctors.add(doctor);
+    }
+    @Override
+    public List<Doctor> search(String keyword) {
+        List<Doctor> results = new ArrayList<>();
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return results;
+        }
+
+        for (Doctor doctor : doctors) {
+            if (doctor.getName().toLowerCase()
+                    .contains(keyword.trim().toLowerCase())) {
+                results.add(doctor);
+            }
+        }
+
+        return results;
     }
 
     public ArrayList<Doctor> viewDoctors() {
@@ -142,5 +163,31 @@ public class DoctorService {
         }
 
         System.out.println("Loaded " + doctors.size() + " doctors successfully.");
+    }
+    public void updateDoctor(int id, String newName, int newAge,
+                             Specialization newSpecialization,
+                             double newConsultationFees) {
+
+        for (Doctor doctor : doctors) {
+            if (doctor.getId() == id) {
+
+                Validator.validateName(newName);
+                Validator.validateAge(newAge);
+                Validator.validatePositiveAmount(newConsultationFees);
+
+                if (newSpecialization == null) {
+                    throw new InvalidDataException("Specialization cannot be null");
+                }
+
+                doctor.setName(newName);
+                doctor.setAge(newAge);
+                doctor.setSpecialization(newSpecialization);
+                doctor.setConsultationFees(newConsultationFees);
+
+                return;
+            }
+        }
+
+        throw new InvalidDataException("Doctor not found with ID: " + id);
     }
 }

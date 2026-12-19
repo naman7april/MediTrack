@@ -1,7 +1,9 @@
 package com.airtribe.meditrack.entity;
 
 import com.airtribe.meditrack.constants.Specialization;
+import com.airtribe.meditrack.exception.InvalidDataException;
 import com.airtribe.meditrack.util.IdGenerator;
+import com.airtribe.meditrack.util.Validator;
 
 public class Doctor extends Person implements Cloneable{
     private int id;
@@ -12,15 +14,17 @@ public class Doctor extends Person implements Cloneable{
     public Doctor clone() throws CloneNotSupportedException {
         return (Doctor) super.clone();
     }
+    @Override
+    public String getEntityType() {
+        return "Doctor";
+    }
 
     public Doctor (String name, int age, Specialization specialization,  double consultationFees){
         super(name, age);
         if(specialization == null){
             throw new IllegalArgumentException("Specialization can not be null");
         }
-        if(consultationFees <= 0 || Double.isNaN(consultationFees)){
-            throw new IllegalArgumentException("Consultation fees should be a positive number");
-        }
+        Validator.validatePositiveAmount(consultationFees);
         this.id = IdGenerator.getInstance().getDoctorId();
         this.specialization = specialization;
         this.consultationFees = consultationFees;
@@ -31,17 +35,13 @@ public class Doctor extends Person implements Cloneable{
 
         super(name, age);
 
-        if (id <= 0) {
-            throw new IllegalArgumentException("Doctor ID must be positive");
-        }
+        Validator.validateId(id);
 
         if (specialization == null) {
             throw new IllegalArgumentException("Specialization cannot be null");
         }
 
-        if (!Double.isFinite(consultationFees) || consultationFees <= 0) {
-            throw new IllegalArgumentException("Invalid consultation fees");
-        }
+        Validator.validatePositiveAmount(consultationFees);
 
         this.id = id;
         this.specialization = specialization;
@@ -56,6 +56,18 @@ public class Doctor extends Person implements Cloneable{
     }
     public double getConsultationFees(){
         return this.consultationFees;
+    }
+    public void setSpecialization(Specialization specialization) {
+        if (specialization == null) {
+            throw new InvalidDataException("Specialization cannot be null");
+        }
+
+        this.specialization = specialization;
+    }
+
+    public void setConsultationFees(double consultationFees) {
+        Validator.validatePositiveAmount(consultationFees);
+        this.consultationFees = consultationFees;
     }
 
 }

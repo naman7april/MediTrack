@@ -1,15 +1,13 @@
 package com.airtribe.meditrack.entity;
 
-public class Person {
+import com.airtribe.meditrack.util.Validator;
+
+public abstract class Person extends MedicalEntity {
     private String name;
     private int age;
     public Person (String name, int age)  {
-        if(name==null|| name.isBlank()){
-            throw new IllegalArgumentException("Name can not be empty");
-        }
-        if(age<0||age>100){
-            throw new IllegalArgumentException("Age should be a positive number");
-        }
+        Validator.validateName(name);
+        Validator.validateAge(age);
         this.name = name;
         this.age = age;
     }
@@ -18,5 +16,14 @@ public class Person {
     }
     public int getAge(){
         return this.age;
+    }
+    public void setName(String name) {
+        Validator.validateName(name);
+        this.name = name;
+    }
+
+    public void setAge(int age) {
+        Validator.validateAge(age);
+        this.age = age;
     }
 }
